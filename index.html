@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            margin: 0;
+            padding: 10px;
+        }
+        
+        .window {
+            border: 1px solid #ccc;
+            width: 100%;
+            height: 90vh;
+        }
+        
+        .title-bar {
+            background: #ddd;
+            padding: 5px;
+            border-bottom: 1px solid #999;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dropdown-menu {
+        display: none;
+        position: absolute;
+        background: white;
+        border: 1px solid #ccc;
+        box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        z-index: 1000;
+        min-width: 120px;
+        }
+
+        .dropdown-item {
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        
+        .dropdown-item:hover {
+            background: #f0f0f0;
+        }
+        
+        .menu-bar {
+            background: #f0f0f0;
+            padding: 3px;
+            border-bottom: 1px solid #ccc;
+        }
+        
+        .menu-item {
+            display: inline-block;
+            padding: 3px 8px;
+            cursor: pointer;
+        }
+        
+        .tab-container {
+            border-bottom: 1px solid #ccc;
+        }
+        
+        .tab {
+            display: inline-block;
+            padding: 5px 10px;
+            border: 1px solid #ccc;
+            border-bottom: none;
+            cursor: pointer;
+            background: #f5f5f5;
+        }
+        
+        .tab.active {
+            background: white;
+        }
+        
+        .tab-content {
+            padding: 10px;
+            background: white;
+            min-height: 60px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .data-grid-container {
+            height: 300px;
+            overflow: auto;
+            border: 1px solid #ccc;
+            margin: 10px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 4px;
+            text-align: center;
+        }
+        
+        th {
+            background: #f0f0f0;
+            position: sticky;
+            top: 0;
+        }
+        
+        .status-bar {
+            border-top: 1px solid #ccc;
+            padding: 5px;
+            background: #f5f5f5;
+        }
+        
+        .status-item {
+            display: inline-block;
+            margin-right: 20px;
+        }
+        
+        button {
+            padding: 3px 8px;
+            margin: 2px;
+        }
+        
+        select {
+            padding: 2px;
+            margin: 2px;
+        }
+        
+        input {
+            margin: 2px;
+        }
+        
+        .control-group {
+            margin: 5px 0;
+        }
+        
+        .filter-row {
+            margin: 8px 0;
+        }
+        
+        .filter-control {
+            display: inline-block;
+            margin-right: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="window">
+        <div class="title-bar">
+            <span>Bug Tracker</span>
+            <button class="sign-out-btn" title="Click to Sign Out">Sign Out</button>
+        </div>
+        
+        <div class="menu-bar">
+            <span class="menu-item" onclick="toggleDropdown('actionsMenu')">ACTIONS</span>
+            <div class="dropdown-menu" id="actionsMenu">
+                <div class="dropdown-item">Create Report</div>
+                <div class="dropdown-item">Edit Report</div>
+                <div class="dropdown-item">Export Report</div>
+                <div class="dropdown-item">Sign Out</div>
+                <div class="dropdown-item">Exit</div>
+            </div>
+            <span class="menu-item">HELP</span>
+        </div>
+        
+        <div class="tab-container">
+            <div class="tab active" onclick="switchTab('create-report')">Create Report</div>
+            <div class="tab" onclick="switchTab('edit-report')">Edit Report</div>
+            <div class="tab" onclick="switchTab('find-report')">Find Report</div>
+            <div class="tab" onclick="switchTab('export-report')">Export Report</div>
+            <div class="tab" onclick="switchTab('account-admin')">Account Administration</div>
+        </div>
+        
+        <div class="tab-content" id="create-report-content">
+            <div class="control-group">
+                <button disabled title="Click to Create Report">Create Report</button>
+                <button title="Click to Refresh">Refresh</button>
+            </div>
+        </div>
+        
+        <div class="tab-content hidden" id="edit-report-content">
+            <div class="control-group">
+                <label>Report Id:</label>
+                <select title="Click to select the Report Id">
+                    <option>Select Report...</option>
+                    <option>Bug-101</option>
+                    <option>Bug-102</option>
+                </select>
+                <button title="Click to Open Report">Open</button>
+            </div>
+        </div>
+        
+        <div class="tab-content hidden" id="find-report-content">
+            <div class="control-group">
+                <input type="radio" name="filterMode" id="withoutFilter" checked onchange="toggleFilterMode()" title="Simple mode activation"> Without filter
+                <input type="radio" name="filterMode" id="withFilter" onchange="toggleFilterMode()" title="Filter mode activation"> With filter
+            </div>
+            
+            <div class="filter-row">
+                <div class="filter-control">
+                    <input type="checkbox" id="reportIdFilter" disabled onchange="toggleFilterControl('reportIdCombo', this)" title="Check to activate Report Id filter"> Report Id
+                    <select id="reportIdCombo" disabled title="Click to select Report Id">
+                        <option>Select...</option>
+                        <option>Bug-101</option>
+                        <option>Bug-102</option>
+                    </select>
+                </div>
+                
+                <div class="filter-control">
+                    <input type="checkbox" id="severityFilter" disabled onchange="toggleFilterControl('severityCombo', this)" title="Check to activate Severity filter"> Severity
+                    <select id="severityCombo" disabled title="Click to select Severity">
+                        <option>Select...</option>
+                        <option>Critical</option>
+                        <option>Major</option>
+                        <option>Medium</option>
+                        <option>Low</option>
+                    </select>
+                </div>
+                
+                <div class="filter-control">
+                    <input type="checkbox" id="statusFilter" disabled onchange="toggleFilterControl('statusCombo', this)" title="Check to activate Status filter"> Status
+                    <select id="statusCombo" disabled title="Click to select Status">
+                        <option>Select...</option>
+                        <option>New</option>
+                        <option>In Progress</option>
+                        <option>Fixed</option>
+                        <option>Reopen</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="filter-row">
+                <div class="filter-control">
+                    <input type="checkbox" id="reporterFilter" disabled onchange="toggleFilterControl('reporterCombo', this)" title="Check to activate Reporter filter"> Reporter
+                    <select id="reporterCombo" disabled title="Click to select Reporter">
+                        <option>Select...</option>
+                        <option>TestAdmin</option>
+                    </select>
+                </div>
+                
+                <div class="filter-control">
+                    <input type="checkbox" id="assigneeFilter" disabled onchange="toggleFilterControl('assigneeCombo', this)" title="Check to activate Assignee filter"> Assignee
+                    <select id="assigneeCombo" disabled title="Click to select Assignee">
+                        <option>Select...</option>
+                        <option>TestAdmin</option>
+                    </select>
+                </div>
+                
+                <div class="filter-control">
+                    <input type="checkbox" id="issueTypeFilter" disabled onchange="toggleFilterControl('issueTypeCombo', this)" title="Check to activate Issue Type filter"> Issue Type
+                    <select id="issueTypeCombo" disabled title="Click to select Issue Type">
+                        <option>Select...</option>
+                        <option>Bug</option>
+                        <option>Task</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <button id="clearFilterBtn" disabled title="Click to clear filters">Clear Filter</button>
+                <button title="Click to find the report">Find Report</button>
+            </div>
+        </div>
+        
+        <div class="tab-content hidden" id="export-report-content">
+            <div class="control-group">
+                <button title="Click to Export Report">Export Report</button>
+            </div>
+        </div>
+        
+        <div class="tab-content hidden" id="account-admin-content">
+            <div class="control-group">
+                <button title="Click to Create Account">Create Account</button>
+                <button title="Click to Remove Account">Remove Account</button>
+            </div>
+        </div>
+        
+        <div class="data-grid-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th title="Click to sort by Id">Id</th>
+                        <th title="Click to sort by Summary">Summary</th>
+                        <th title="Click to sort by Project">Project</th>
+                        <th title="Click to sort by Issue Type">Issue Type</th>
+                        <th title="Click to sort by Priority">Priority</th>
+                        <th title="Click to sort by Affect Version">Affect Version</th>
+                        <th title="Click to sort by Fix Version">Fix Version</th>
+                        <th title="Click to sort by Reporter">Reporter</th>
+                        <th title="Click to sort by Assignee">Assignee</th>
+                        <th title="Click to sort by Severity">Severity</th>
+                        <th title="Click to sort by Status">Status</th>
+                        <th title="Click to sort by Due Date">Due Date</th>
+                        <th title="Click to sort by Creation Date">Creation Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Bug-101</td>
+                        <td>This is an example</td>
+                        <td>QA_Start_Up</td>
+                        <td>Bug</td>
+                        <td>Major</td>
+                        <td>v. 0.1</td>
+                        <td>v. 0.2</td>
+                        <td>TestAdmin</td>
+                        <td>TestAdmin</td>
+                        <td>Major</td>
+                        <td>New</td>
+                        <td>01/01/2025</td>
+                        <td>10/10/2025</td>
+                    </tr>
+                    <tr>
+                        <td>Bug-102</td>
+                        <td>This is an example</td>
+                        <td>Testing_Project</td>
+                        <td>Bug</td>
+                        <td>Major</td>
+                        <td>v. 0.2</td>
+                        <td>v. 0.3</td>
+                        <td>TestAdmin</td>
+                        <td>TestAdmin</td>
+                        <td>Medium</td>
+                        <td>In Progress</td>
+                        <td>01/01/2025</td>
+                        <td>10/10/2025</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="status-bar">
+            <span class="status-item" title="2">All Reports: 2</span>
+            <span class="status-item" title="2">Shown Reports: 2</span>
+            <span class="status-item" title="TestAdmin">Current User: TestAdmin</span>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.add('hidden'));
+
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            document.getElementById(tabName + '-content').classList.remove('hidden');
+
+            event.target.classList.add('active');
+        }
+
+        function toggleFilterMode() {
+            const withFilter = document.getElementById('withFilter').checked;
+            const filterControls = document.querySelectorAll('#find-report-content input[type="checkbox"]');
+            
+            filterControls.forEach(checkbox => {
+                checkbox.disabled = !withFilter;
+                if (!withFilter) {
+                    checkbox.checked = false;
+                    const comboId = checkbox.id.replace('Filter', 'Combo');
+                    const combo = document.getElementById(comboId);
+                    if (combo) {
+                        combo.disabled = true;
+                        combo.value = '';
+                    }
+                }
+            });
+            
+            document.getElementById('clearFilterBtn').disabled = !withFilter;
+        }
+
+        function toggleFilterControl(comboId, checkbox) {
+            const combo = document.getElementById(comboId);
+            combo.disabled = !checkbox.checked;
+            if (!checkbox.checked) {
+                combo.value = '';
+            }
+        }
+        
+        function toggleDropdown(menuId) {
+    const dropdown = document.getElementById(menuId);
+          dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+      }
+      
+      document.addEventListener('click', function(event) {
+          if (!event.target.closest('.menu-item')) {
+              document.getElementById('actionsMenu').style.display = 'none';
+          }
+      });
+    </script>
+</body>
+</html>
